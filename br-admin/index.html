@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BR Admin - Campaigns</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="main">
+    <div class="page-header">
+      <div>
+        <p class="eyebrow">BR Admin</p>
+        <h1>Campaigns</h1>
+        <p class="page-subtitle">Manage campaigns, locations, and dates for all users.</p>
+      </div>
+
+      <button class="btn btn-add" type="button" id="add-campaign-btn">
+        <span>+</span>
+        <span>Add Campaign</span>
+      </button>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <span class="summary-label">Total Campaigns</span>
+        <strong id="total-campaigns">0</strong>
+      </div>
+     
+      <div class="summary-card">
+        <span class="summary-label">Completed</span>
+        <strong id="done-campaigns">0</strong>
+      </div>
+    </div>
+    <div class="cards-container" id="campaign-cards"></div>
+    <div class="table-wrap">
+      <div class="table-header">
+        <div>
+          <h2>Campaign Schedule</h2>
+          <p>Visible for admins and can be published for all users.</p>
+        </div>
+      </div>
+
+      <div id="campaign-cards" class="cards-grid"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Campaign</th>
+            <th>Location</th>
+            <th>Date</th>
+            <th>Time</th>
+            
+            <th>Audience</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="campaign-tbody"></tbody>
+      </table>
+
+      <div class="empty-state" id="empty-state">
+        <h3>No campaigns found</h3>
+        <p>Add a campaign so the admin and users can see where it is and when it starts.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+      <div class="modal-title">
+        <span id="modal-title-text">Add Campaign</span>
+        <button class="modal-close" id="modal-close-btn" type="button">x</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row full">
+          <label for="c-name">Campaign Name</label>
+          <input type="text" id="c-name" placeholder="Enter campaign name">
+        </div>
+
+        <div class="form-row full">
+          <label for="c-location">Location</label>
+          <input type="text" id="c-location" placeholder="Enter location">
+        </div>
+
+        <div class="form-row">
+          <label for="c-date">Date</label>
+          <input type="date" id="c-date">
+        </div>
+
+        <div class="form-row">
+          <label for="c-time">Time</label>
+          <input type="time" id="c-time">
+        </div>
+
+        <div class="form-row full">
+          <label for="c-description">Description</label>
+          <textarea id="c-description" placeholder="Enter campaign description"></textarea>
+        </div>
+
+   
+
+        <div class="form-row">
+          <label for="c-audience">Visible To</label>
+          <select id="c-audience">
+            <option value="public">All Users</option>
+            <option value="admin">Admin Only</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="helper-text">
+        SRS: BR Admin is responsible for campaigns, with clear location and schedule visible for the admin and users.
+      </p>
+
+      <div class="modal-footer">
+        <button class="btn btn-cancel" id="cancel-btn" type="button" >Cancel</button>
+        <button class="btn btn-save" id="save-btn" type="button" >Save Campaign</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

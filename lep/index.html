@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LEP Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e2e0d8;
+    --border2: #cccab8;
+    --text: #1a1916;
+    --text2: #6b6960;
+    --text3: #9e9c93;
+    --purple: #f472b6;
+    --purple-light: #fce7f3;
+    --purple-mid: #fbcfe8;
+    --green: #2e7d5e;
+    --green-light: #e8f5ee;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --amber: #b45309;
+    --amber-light: #fef3c7;
+    --blue: #1d5fa8;
+    --blue-light: #dbeafe;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .layout { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+  .sidebar-brand {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 32px; height: 32px;
+    background: var(--purple);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 15px; font-weight: 600;
+    font-family: 'DM Mono', monospace;
+  }
+  .brand-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .brand-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .sidebar-nav { padding: 12px 10px; flex: 1; }
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    padding: 8px 10px 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 13.5px;
+    transition: all 0.15s;
+    margin-bottom: 1px;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--purple-light); color: var(--purple); font-weight: 500; }
+  .nav-icon { width: 16px; text-align: center; font-size: 15px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--purple);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-family: 'DM Mono', monospace;
+  }
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .user-row { display: flex; align-items: center; gap: 10px; }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--purple-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--purple);
+  }
+  .user-name { font-size: 13px; font-weight: 500; }
+  .user-role { font-size: 11px; color: var(--text3); }
+
+  /* MAIN */
+  .main { margin-left: 220px; flex: 1; min-height: 100vh; }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-title { font-size: 16px; font-weight: 600; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .content { padding: 28px; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* METRIC CARDS */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .metric-label { font-size: 12px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .metric-value { font-size: 28px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; line-height: 1; }
+  .metric-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+  .metric-card.accent-purple { border-left: 3px solid var(--purple); }
+  .metric-card.accent-green { border-left: 3px solid var(--green); }
+  .metric-card.accent-amber { border-left: 3px solid var(--amber); }
+  .metric-card.accent-red { border-left: 3px solid var(--red); }
+
+  /* GRID 2-COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .full-col { grid-column: 1 / -1; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title { font-size: 14px; font-weight: 600; }
+  .card-body { padding: 20px; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface2); }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .badge-pending { background: var(--amber-light); color: var(--amber); }
+  .badge-accepted { background: var(--green-light); color: var(--green); }
+  .badge-rejected { background: var(--red-light); color: var(--red); }
+  .badge-onetime { background: var(--blue-light); color: var(--blue); }
+  .badge-repeat { background: var(--purple-light); color: var(--purple); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface2); border-color: var(--border2); }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn-primary { background: var(--purple); color: white; border-color: var(--purple); }
+  .btn-primary:hover { background: #5a4dcf; border-color: #5a4dcf; }
+  .btn-success { background: var(--green-light); color: var(--green); border-color: #a7d4bc; }
+  .btn-success:hover { background: #d4eddf; }
+  .btn-danger { background: var(--red-light); color: var(--red); border-color: #f5bbb6; }
+  .btn-danger:hover { background: #fbd5d2; }
+  .btn-info { background: var(--blue-light); color: var(--blue); border-color: #b3d1f5; }
+  .btn-info:hover { background: #cce2fb; }
+  .btn-full { width: 100%; justify-content: center; padding: 10px; font-size: 14px; }
+  .btn-group { display: flex; gap: 6px; align-items: center; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tab-btn {
+    padding: 8px 18px;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--purple); border-bottom-color: var(--purple); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* FORM */
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .form-input, .form-select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(107,92,231,0.1); }
+
+  /* CHECKBOX DONORS */
+  .donor-checkbox-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+  .donor-check-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--surface);
+    transition: all 0.12s;
+    user-select: none;
+  }
+  .donor-check-item:hover { border-color: var(--purple-mid); background: var(--purple-light); }
+  .donor-check-item.checked { border-color: var(--purple); background: var(--purple-light); }
+  .check-box {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border2);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 11px;
+    color: white;
+    transition: all 0.12s;
+  }
+  .checked .check-box { background: var(--purple); border-color: var(--purple); }
+  .donor-check-name { font-size: 13.5px; font-weight: 500; flex: 1; }
+  .donor-check-blood {
+    font-size: 12px;
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 99px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+  }
+  .selection-hint {
+    font-size: 12.5px;
+    color: var(--text3);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .selection-counter {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--purple);
+  }
+
+  /* CHILD CARDS */
+  .child-list { display: flex; flex-direction: column; gap: 12px; }
+  .child-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .child-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+  .child-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--purple-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; color: var(--purple);
+    flex-shrink: 0; margin-right: 12px;
+  }
+  .child-info-row { display: flex; gap: 12px; align-items: center; }
+  .child-name { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .child-meta { font-size: 12px; color: var(--text3); }
+  .child-groups { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .group-pill {
+    font-size: 12px;
+    padding: 4px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    color: var(--text2);
+  }
+
+  /* GROUP CARDS */
+  .group-card-list { display: flex; flex-direction: column; gap: 14px; }
+  .group-card2 {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .group-card2-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+  }
+  .group-card2-title { font-size: 14px; font-weight: 600; }
+  .group-child-badge {
+    font-size: 12px;
+    background: var(--blue-light);
+    color: var(--blue);
+    padding: 3px 12px;
+    border-radius: 99px;
+    font-weight: 500;
+  }
+  .member-list { padding: 0 18px; }
+  .member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .member-row:last-child { border-bottom: none; }
+  .member-info { display: flex; align-items: center; gap: 10px; }
+  .member-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--green-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--green);
+  }
+  .member-name { font-size: 13.5px; font-weight: 500; }
+  .member-blood { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  .group-card2-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .group-member-count { font-size: 12px; color: var(--text3); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    width: 420px;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 15px; font-weight: 600; }
+  .modal-close { background: none; border: none; cursor: pointer; font-size: 18px; color: var(--text3); padding: 0; line-height: 1; }
+  .modal-body { padding: 20px; }
+  .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* ALERT */
+  .alert {
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-top: 12px;
+    display: none;
+  }
+  .alert-error { background: var(--red-light); color: var(--red); border: 1px solid #f5bbb6; }
+  .alert-success { background: var(--green-light); color: var(--green); border: 1px solid #a7d4bc; }
+  .alert.show { display: block; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text3); }
+  .empty-state-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-state-text { font-size: 14px; }
+
+  /* SECTION HEADER */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .section-title { font-size: 15px; font-weight: 600; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .metrics-grid { grid-template-columns: repeat(2,1fr); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <div class="brand-icon">L</div>
+        <div>
+          <div class="brand-name">LEP System</div>
+          <div class="brand-sub">Donor Management</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" onclick="showPage('dashboard',this)">
+        <span class="nav-icon">◈</span> Dashboard
+        <span class="nav-badge" id="pending-badge">5</span>
+      </button>
+      <button class="nav-item" onclick="showPage('donors',this)">
+        <span class="nav-icon">◎</span> Donors
+      </button>
+      <button class="nav-item" onclick="showPage('children',this)">
+        <span class="nav-icon">◉</span> Children
+      </button>
+      <div class="nav-section-label" style="margin-top:8px">Groups</div>
+      <button class="nav-item" onclick="showPage('groups',this)">
+        <span class="nav-icon">⊞</span> All Groups
+      </button>
+      <button class="nav-item" id="nav-create-group" onclick="showPage('create-group',this)">
+        <span class="nav-icon">⊕</span> Create Group
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="user-avatar">ME</div>
+        <div>
+          <div class="user-name">Dr. Mona Emad</div>
+          <div class="user-role">LEP Officer</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- EDIT CHILD MODAL -->
+  <div class="modal-overlay" id="edit-child-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Edit Child</div>
+        <button class="modal-close" onclick="closeEditChild()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" id="ec-name" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age</label>
+          <input type="number" id="ec-age" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Blood Type</label>
+          <input type="text" id="ec-blood" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Assign to Groups</label>
+          <p style="font-size:12px;color:var(--text3);margin-bottom:10px">Select groups to assign this child to:</p>
+          <div class="donor-checkbox-list" id="ec-groups-list" style="max-height:200px;">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+        <div id="ec-alert" class="alert"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeEditChild()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveChild()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD CHILD MODAL -->
+  <div class="modal-overlay" id="add-child-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Add Child</div>
+        <button class="modal-close" onclick="closeAddChild()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input class="form-input" id="ac-name" placeholder="Child's full name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age</label>
+          <input class="form-input" id="ac-age" placeholder="Age" type="number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Blood Type</label>
+          <input class="form-input" id="ac-blood" placeholder="e.g. A+, O−">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Assign to Groups (Optional)</label>
+          <p style="font-size:12px;color:var(--text3);margin-bottom:10px">Select existing groups to assign this child to:</p>
+          <div class="donor-checkbox-list" id="ac-groups-list" style="max-height:200px;">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+        <div id="ac-alert" class="alert"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeAddChild()">Cancel</button>
+        <button class="btn btn-primary" onclick="addChild()">Add Child</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD DONOR TO GROUP MODAL -->
+  <div class="modal-overlay" id="add-donor-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Add Donor to Group</div>
+        <button class="modal-close" onclick="closeAddDonorModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Select a donor to add to this group:</p>
+        <div class="donor-checkbox-list" id="add-donor-list">
+          <!-- Populated dynamically -->
+        </div>
+        <div id="add-donor-alert" class="alert"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeAddDonorModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmAddDonor()">Add Donor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm">🔔 Notifications</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- ===== DASHBOARD PAGE ===== -->
+      <div class="page active" id="p-dashboard">
+        <div class="metrics-grid">
+          <div class="metric-card accent-purple">
+            <div class="metric-label">Total Donors</div>
+            <div class="metric-value" id="m-total">14</div>
+            <div class="metric-sub">Registered in system</div>
+          </div>
+          <div class="metric-card accent-amber">
+            <div class="metric-label">Pending Review</div>
+            <div class="metric-value" id="m-pending">5</div>
+            <div class="metric-sub">Awaiting checkup result</div>
+          </div>
+          <div class="metric-card accent-green">
+            <div class="metric-label">Accepted Donors</div>
+            <div class="metric-value" id="m-accepted">7</div>
+            <div class="metric-sub">Ready for groups</div>
+          </div>
+          <div class="metric-card accent-red">
+            <div class="metric-label">Active Groups</div>
+            <div class="metric-value" id="m-groups">4</div>
+            <div class="metric-sub">Across 3 children</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card full-col">
+            <div class="card-header">
+              <div class="card-title">Pending Donors — Awaiting Action</div>
+              <span class="badge badge-pending" id="dash-pending-badge">5 pending</span>
+            </div>
+            <table id="dash-pending-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Blood Type</th>
+                  <th>Checkup Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Ahmed Ali</strong></td>
+                  <td><span style="font-family:'DM Mono',monospace">A+</span></td>
+                  <td>12 Apr 2025</td>
+                  <td><span class="badge badge-pending">Pending</span></td>
+                  <td>
+                    <div class="btn-group">
+                      <button class="btn btn-success btn-sm" onclick="acceptDonor(this,'Ahmed Ali')">Accept</button>
+                      <button class="btn btn-danger btn-sm" onclick="rejectDonor(this,'Ahmed Ali')">Reject</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Sara Mohamed</strong></td>
+                  <td><span style="font-family:'DM Mono',monospace">B+</span></td>
+                  <td>13 Apr 2025</td>
+                  <td><span class="badge badge-pending">Pending</span></td>
+                  <td>
+                    <div class="btn-group">
+                      <button class="btn btn-success btn-sm" onclick="acceptDonor(this,'Sara Mohamed')">Accept</button>
+                      <button class="btn btn-danger btn-sm" onclick="rejectDonor(this,'Sara Mohamed')">Reject</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Omar Khaled</strong></td>
+                  <td><span style="font-family:'DM Mono',monospace">O−</span></td>
+                  <td>10 Apr 2025</td>
+                  <td><span class="badge badge-accepted">Checkup OK</span></td>
+                  <td>
+                    <div class="btn-group">
+                      <button class="btn btn-success btn-sm" onclick="acceptDonor(this,'Omar Khaled')">Accept</button>
+                      <button class="btn btn-danger btn-sm" onclick="rejectDonor(this,'Omar Khaled')">Reject</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Hana Wael</strong></td>
+                  <td><span style="font-family:'DM Mono',monospace">AB+</span></td>
+                  <td>09 Apr 2025</td>
+                  <td><span class="badge badge-pending">Pending</span></td>
+                  <td>
+                    <div class="btn-group">
+                      <button class="btn btn-success btn-sm" onclick="acceptDonor(this,'Hana Wael')">Accept</button>
+                      <button class="btn btn-danger btn-sm" onclick="rejectDonor(this,'Hana Wael')">Reject</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Tarek Fathy</strong></td>
+                  <td><span style="font-family:'DM Mono',monospace">O+</span></td>
+                  <td>11 Apr 2025</td>
+                  <td><span class="badge badge-pending">Pending</span></td>
+                  <td>
+                    <div class="btn-group">
+                      <button class="btn btn-success btn-sm" onclick="acceptDonor(this,'Tarek Fathy')">Accept</button>
+                      <button class="btn btn-danger btn-sm" onclick="rejectDonor(this,'Tarek Fathy')">Reject</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== DONORS PAGE ===== -->
+      <div class="page" id="p-donors">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(this,'t-accepted')">Accepted</button>
+          <button class="tab-btn" onclick="switchTab(this,'t-pending')">Pending</button>
+          <button class="tab-btn" onclick="switchTab(this,'t-rejected')">Rejected</button>
+        </div>
+
+        <div class="tab-content active" id="t-accepted">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Accepted Donors</div>
+              <span class="badge badge-accepted">7 accepted</span>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Name</th><th>Blood Type</th><th>Type</th><th>In Groups</th><th>Checkup</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Nada Hassan</strong></td><td style="font-family:'DM Mono',monospace">A+</td><td><span class="badge badge-onetime">One-time</span></td><td>2 groups</td><td>✓ Passed</td></tr>
+                <tr><td><strong>Youssef Adel</strong></td><td style="font-family:'DM Mono',monospace">O+</td><td><span class="badge badge-repeat">Repeat</span></td><td>1 group</td><td>✓ Passed</td></tr>
+                <tr><td><strong>Mariam Samy</strong></td><td style="font-family:'DM Mono',monospace">B−</td><td><span class="badge badge-repeat">Repeat</span></td><td>3 groups</td><td>✓ Passed</td></tr>
+                <tr><td><strong>Khaled Nour</strong></td><td style="font-family:'DM Mono',monospace">A−</td><td><span class="badge badge-onetime">One-time</span></td><td>0 groups</td><td>✓ Passed</td></tr>
+                <tr><td><strong>Dina Rashad</strong></td><td style="font-family:'DM Mono',monospace">B+</td><td><span class="badge badge-repeat">Repeat</span></td><td>2 groups</td><td>✓ Passed</td></tr>
+                <tr><td><strong>Mahmoud Salah</strong></td><td style="font-family:'DM Mono',monospace">O−</td><td><span class="badge badge-onetime">One-time</span></td><td>1 group</td><td>✓ Passed</td></tr>
+                <tr><td><strong>Rania Ibrahim</strong></td><td style="font-family:'DM Mono',monospace">AB−</td><td><span class="badge badge-repeat">Repeat</span></td><td>0 groups</td><td>✓ Passed</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-content" id="t-pending">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Pending Donors</div>
+              <span class="badge badge-pending" id="donors-pending-badge">5 pending</span>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Name</th><th>Blood Type</th><th>Applied</th><th>Checkup Date</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="donors-pending-tbody">
+                <tr>
+                  <td><strong>Ahmed Ali</strong></td><td style="font-family:'DM Mono',monospace">A+</td><td>08 Apr</td><td>12 Apr</td>
+                  <td><div class="btn-group"><button class="btn btn-success btn-sm" onclick="acceptDonorFromList(this,'Ahmed Ali')">Accept</button><button class="btn btn-danger btn-sm" onclick="rejectDonorFromList(this,'Ahmed Ali')">Reject</button></div></td>
+                </tr>
+                <tr>
+                  <td><strong>Sara Mohamed</strong></td><td style="font-family:'DM Mono',monospace">B+</td><td>09 Apr</td><td>13 Apr</td>
+                  <td><div class="btn-group"><button class="btn btn-success btn-sm" onclick="acceptDonorFromList(this,'Sara Mohamed')">Accept</button><button class="btn btn-danger btn-sm" onclick="rejectDonorFromList(this,'Sara Mohamed')">Reject</button></div></td>
+                </tr>
+                <tr>
+                  <td><strong>Omar Khaled</strong></td><td style="font-family:'DM Mono',monospace">O−</td><td>07 Apr</td><td>10 Apr</td>
+                  <td><div class="btn-group"><button class="btn btn-success btn-sm" onclick="acceptDonorFromList(this,'Omar Khaled')">Accept</button><button class="btn btn-danger btn-sm" onclick="rejectDonorFromList(this,'Omar Khaled')">Reject</button></div></td>
+                </tr>
+                <tr>
+                  <td><strong>Hana Wael</strong></td><td style="font-family:'DM Mono',monospace">AB+</td><td>06 Apr</td><td>09 Apr</td>
+                  <td><div class="btn-group"><button class="btn btn-success btn-sm" onclick="acceptDonorFromList(this,'Hana Wael')">Accept</button><button class="btn btn-danger btn-sm" onclick="rejectDonorFromList(this,'Hana Wael')">Reject</button></div></td>
+                </tr>
+                <tr>
+                  <td><strong>Tarek Fathy</strong></td><td style="font-family:'DM Mono',monospace">O+</td><td>07 Apr</td><td>11 Apr</td>
+                  <td><div class="btn-group"><button class="btn btn-success btn-sm" onclick="acceptDonorFromList(this,'Tarek Fathy')">Accept</button><button class="btn btn-danger btn-sm" onclick="rejectDonorFromList(this,'Tarek Fathy')">Reject</button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-content" id="t-rejected">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Rejected Donors</div>
+              <span class="badge badge-rejected" id="donors-rejected-badge">2 rejected</span>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Name</th><th>Blood Type</th><th>Rejected On</th><th>Reason</th></tr>
+              </thead>
+              <tbody id="donors-rejected-tbody">
+                <tr><td><strong>Karim Nasser</strong></td><td style="font-family:'DM Mono',monospace">AB+</td><td>05 Apr</td><td>Checkup failed</td></tr>
+                <tr><td><strong>Mona Samir</strong></td><td style="font-family:'DM Mono',monospace">A−</td><td>03 Apr</td><td>Checkup failed</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CHILDREN PAGE ===== -->
+      <div class="page" id="p-children">
+        <div class="section-header">
+          <div class="section-title">Children</div>
+          <button class="btn btn-primary" onclick="openAddChildModal()">+ Add Child</button>
+        </div>
+        <div class="child-list" id="child-list">
+          <div class="child-card" data-child-id="ali">
+            <div class="child-card-top">
+              <div class="child-info-row">
+                <div class="child-avatar">AA</div>
+                <div>
+                  <div class="child-name">Ali Ahmed</div>
+                  <div class="child-meta">Age 7 · Blood type A+ · 2 active groups</div>
+                </div>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-info btn-sm" onclick="openEditChild(this)">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteChild(this)">Delete</button>
+              </div>
+            </div>
+            <div class="child-groups">
+              <span class="group-pill">Group 1 — 4 donors</span>
+              <span class="group-pill">Group 2 — 3 donors</span>
+            </div>
+          </div>
+
+          <div class="child-card" data-child-id="layla">
+            <div class="child-card-top">
+              <div class="child-info-row">
+                <div class="child-avatar">LO</div>
+                <div>
+                  <div class="child-name">Layla Omar</div>
+                  <div class="child-meta">Age 5 · Blood type O+ · 1 active group</div>
+                </div>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-info btn-sm" onclick="openEditChild(this)">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteChild(this)">Delete</button>
+              </div>
+            </div>
+            <div class="child-groups">
+              <span class="group-pill">Group 1 — 5 donors</span>
+            </div>
+          </div>
+
+          <div class="child-card" data-child-id="ziad">
+            <div class="child-card-top">
+              <div class="child-info-row">
+                <div class="child-avatar">ZM</div>
+                <div>
+                  <div class="child-name">Ziad Mostafa</div>
+                  <div class="child-meta">Age 9 · Blood type B− · 1 active group</div>
+                </div>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-info btn-sm" onclick="openEditChild(this)">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteChild(this)">Delete</button>
+              </div>
+            </div>
+            <div class="child-groups">
+              <span class="group-pill">Group 1 — 3 donors</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== GROUPS PAGE ===== -->
+      <div class="page" id="p-groups">
+        <div class="section-header">
+          <div class="section-title">All Groups</div>
+          <button class="btn btn-primary" onclick="showPage('create-group', document.getElementById('nav-create-group'))">+ Create Group</button>
+        </div>
+        <div class="group-card-list" id="group-card-list">
+
+          <div class="group-card2">
+            <div class="group-card2-header">
+              <div class="group-card2-title">Group 1</div>
+              <span class="group-child-badge" data-child="ali">Ali Ahmed</span>
+            </div>
+            <div class="member-list">
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">NH</div>
+                  <div><div class="member-name">Nada Hassan</div><div class="member-blood">A+</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">YA</div>
+                  <div><div class="member-name">Youssef Adel</div><div class="member-blood">O+</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">MS</div>
+                  <div><div class="member-name">Mariam Samy</div><div class="member-blood">B−</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">KN</div>
+                  <div><div class="member-name">Khaled Nour</div><div class="member-blood">A−</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+            </div>
+            <div class="group-card2-footer">
+              <span class="group-member-count">4 donors</span>
+              <button class="btn btn-success btn-sm" onclick="openAddDonorModal(this)">+ Add Donor</button>
+            </div>
+          </div>
+
+          <div class="group-card2">
+            <div class="group-card2-header">
+              <div class="group-card2-title">Group 2</div>
+              <span class="group-child-badge" data-child="ali">Ali Ahmed</span>
+            </div>
+            <div class="member-list">
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">DR</div>
+                  <div><div class="member-name">Dina Rashad</div><div class="member-blood">B+</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">MS</div>
+                  <div><div class="member-name">Mahmoud Salah</div><div class="member-blood">O−</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">RI</div>
+                  <div><div class="member-name">Rania Ibrahim</div><div class="member-blood">AB−</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+            </div>
+            <div class="group-card2-footer">
+              <span class="group-member-count">3 donors</span>
+              <button class="btn btn-success btn-sm" onclick="openAddDonorModal(this)">+ Add Donor</button>
+            </div>
+          </div>
+
+          <div class="group-card2">
+            <div class="group-card2-header">
+              <div class="group-card2-title">Group 1</div>
+              <span class="group-child-badge" data-child="layla">Layla Omar</span>
+            </div>
+            <div class="member-list">
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">NH</div>
+                  <div><div class="member-name">Nada Hassan</div><div class="member-blood">A+</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">YA</div>
+                  <div><div class="member-name">Youssef Adel</div><div class="member-blood">O+</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">MS</div>
+                  <div><div class="member-name">Mariam Samy</div><div class="member-blood">B−</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+            </div>
+            <div class="group-card2-footer">
+              <span class="group-member-count">3 donors</span>
+              <button class="btn btn-success btn-sm" onclick="openAddDonorModal(this)">+ Add Donor</button>
+            </div>
+          </div>
+
+          <div class="group-card2">
+            <div class="group-card2-header">
+              <div class="group-card2-title">Group 1</div>
+              <span class="group-child-badge" data-child="ziad">Ziad Mostafa</span>
+            </div>
+            <div class="member-list">
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">DR</div>
+                  <div><div class="member-name">Dina Rashad</div><div class="member-blood">B+</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">KN</div>
+                  <div><div class="member-name">Khaled Nour</div><div class="member-blood">A−</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+              <div class="member-row">
+                <div class="member-info">
+                  <div class="member-avatar">RI</div>
+                  <div><div class="member-name">Rania Ibrahim</div><div class="member-blood">AB−</div></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+              </div>
+            </div>
+            <div class="group-card2-footer">
+              <span class="group-member-count">3 donors</span>
+              <button class="btn btn-success btn-sm" onclick="openAddDonorModal(this)">+ Add Donor</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== CREATE GROUP PAGE ===== -->
+      <div class="page" id="p-create-group">
+        <div class="section-header">
+          <div class="section-title">Create New Group</div>
+        </div>
+        <div style="max-width: 520px;">
+          <div class="card">
+            <div class="card-body">
+
+              <div class="form-group">
+                <label class="form-label">Select Child</label>
+                <select class="form-select" id="cg-child">
+                  <option value="">— Choose a child —</option>
+                  <option value="ali">Ali Ahmed (A+)</option>
+                  <option value="layla">Layla Omar (O+)</option>
+                  <option value="ziad">Ziad Mostafa (B−)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Select Donors</label>
+                <div class="selection-hint">
+                  <span>Select between 3 and 6 donors</span>
+                  <span class="selection-counter"><span id="cg-count">0</span> / 6 selected</span>
+                </div>
+                <div class="donor-checkbox-list" id="cg-donor-list">
+                  <div class="donor-check-item" onclick="toggleCGDonor(this)" data-name="Nada Hassan" data-blood="A+" data-initials="NH">
+                    <div class="check-box"></div>
+                    <span class="donor-check-name">Nada Hassan</span>
+                    <span class="donor-check-blood">A+</span>
+                    <span class="badge badge-onetime" style="font-size:10px;margin-left:6px">One-time</span>
+                  </div>
+                  <div class="donor-check-item" onclick="toggleCGDonor(this)" data-name="Youssef Adel" data-blood="O+" data-initials="YA">
+                    <div class="check-box"></div>
+                    <span class="donor-check-name">Youssef Adel</span>
+                    <span class="donor-check-blood">O+</span>
+                    <span class="badge badge-repeat" style="font-size:10px;margin-left:6px">Repeat</span>
+                  </div>
+                  <div class="donor-check-item" onclick="toggleCGDonor(this)" data-name="Mariam Samy" data-blood="B−" data-initials="MS">
+                    <div class="check-box"></div>
+                    <span class="donor-check-name">Mariam Samy</span>
+                    <span class="donor-check-blood">B−</span>
+                    <span class="badge badge-repeat" style="font-size:10px;margin-left:6px">Repeat</span>
+                  </div>
+                  <div class="donor-check-item" onclick="toggleCGDonor(this)" data-name="Khaled Nour" data-blood="A−" data-initials="KN">
+                    <div class="check-box"></div>
+                    <span class="donor-check-name">Khaled Nour</span>
+                    <span class="donor-check-blood">A−</span>
+                    <span class="badge badge-onetime" style="font-size:10px;margin-left:6px">One-time</span>
+                  </div>
+                  <div class="donor-check-item" onclick="toggleCGDonor(this)" data-name="Dina Rashad" data-blood="B+" data-initials="DR">
+                    <div class="check-box"></div>
+                    <span class="donor-check-name">Dina Rashad</span>
+                    <span class="donor-check-blood">B+</span>
+                    <span class="badge badge-repeat" style="font-size:10px;margin-left:6px">Repeat</span>
+                  </div>
+                  <div class="donor-check-item" onclick="toggleCGDonor(this)" data-name="Mahmoud Salah" data-blood="O−" data-initials="MS2">
+                    <div class="check-box"></div>
+                    <span class="donor-check-name">Mahmoud Salah</span>
+                    <span class="donor-check-blood">O−</span>
+                    <span class="badge badge-onetime" style="font-size:10px;margin-left:6px">One-time</span>
+                  </div>
+                  <div class="donor-check-item" onclick="toggleCGDonor(this)" data-name="Rania Ibrahim" data-blood="AB−" data-initials="RI">
+                    <div class="check-box"></div>
+                    <span class="donor-check-name">Rania Ibrahim</span>
+                    <span class="donor-check-blood">AB−</span>
+                    <span class="badge badge-repeat" style="font-size:10px;margin-left:6px">Repeat</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="cg-alert" class="alert"></div>
+
+              <button class="btn btn-primary btn-full" onclick="createGroup()" style="margin-top:8px">
+                Create Group
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<script>
+  // ─── STATE ────────────────────────────────────────────────
+  const pages = {
+    'dashboard': 'Dashboard',
+    'donors': 'Donors',
+    'children': 'Children',
+    'groups': 'All Groups',
+    'create-group': 'Create Group'
+  };
+
+  // Track which group card the "Add Donor" modal was opened from
+  let activeGroupCard = null;
+
+  // Donors available to add to groups
+  const allDonors = [
+    { name: 'Nada Hassan',   blood: 'A+',  initials: 'NH' },
+    { name: 'Youssef Adel',  blood: 'O+',  initials: 'YA' },
+    { name: 'Mariam Samy',   blood: 'B−',  initials: 'MS' },
+    { name: 'Khaled Nour',   blood: 'A−',  initials: 'KN' },
+    { name: 'Dina Rashad',   blood: 'B+',  initials: 'DR' },
+    { name: 'Mahmoud Salah', blood: 'O−',  initials: 'MS' },
+    { name: 'Rania Ibrahim', blood: 'AB−', initials: 'RI' },
+  ];
+
+  // ─── PAGE NAVIGATION ──────────────────────────────────────
+  function showPage(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const page = document.getElementById('p-' + id);
+    if (page) page.classList.add('active');
+    if (el) el.classList.add('active');
+    document.getElementById('topbar-title').textContent = pages[id] || id;
+  }
+
+  function switchTab(el, targetId) {
+    const parent = el.closest('.page') || document;
+    parent.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+    parent.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const target = document.getElementById(targetId);
+    if (target) target.classList.add('active');
+  }
+
+  // ─── POPULATE GROUPS IN ADD CHILD MODAL ────────────────────
+  function populateGroupsInAddChildModal() {
+    const groupsList = document.getElementById('ac-groups-list');
+    groupsList.innerHTML = '';
+    const allGroups = document.querySelectorAll('.group-card2');
+    
+    if (allGroups.length === 0) {
+      groupsList.innerHTML = '<p style="font-size:12px;color:var(--text3);text-align:center;padding:20px">No groups available yet</p>';
+      return;
+    }
+
+    allGroups.forEach((groupCard, index) => {
+      const title = groupCard.querySelector('.group-card2-title').textContent;
+      const childBadge = groupCard.querySelector('.group-child-badge');
+      const childName = childBadge ? childBadge.textContent : 'Unknown';
+      
+      const item = document.createElement('div');
+      item.className = 'donor-check-item';
+      item.onclick = function() { 
+        item.classList.toggle('checked'); 
+        item.querySelector('.check-box').textContent = item.classList.contains('checked') ? '✓' : ''; 
+      };
+      item.dataset.groupIndex = index;
+      item.dataset.groupText = `${title} — ${childName}`;
+      item.innerHTML = `
+        <div class="check-box"></div>
+        <span class="donor-check-name">${title} — ${childName}</span>
+      `;
+      groupsList.appendChild(item);
+    });
+  }
+
+  // ─── ADD CHILD MODAL ──────────────────────────────────────
+  function openAddChildModal() {
+    document.getElementById('ac-name').value = '';
+    document.getElementById('ac-age').value = '';
+    document.getElementById('ac-blood').value = '';
+    document.getElementById('ac-alert').className = 'alert';
+    populateGroupsInAddChildModal();
+    document.getElementById('add-child-modal').classList.add('open');
+  }
+
+  function closeAddChild() {
+    document.getElementById('add-child-modal').classList.remove('open');
+  }
+
+  function addChild() {
+    const name  = document.getElementById('ac-name').value.trim();
+    const age   = document.getElementById('ac-age').value.trim();
+    const blood = document.getElementById('ac-blood').value.trim();
+    const alertEl = document.getElementById('ac-alert');
+    const selectedGroupItems = Array.from(document.querySelectorAll('#ac-groups-list .donor-check-item.checked'));
+
+    if (!name || !age || !blood) {
+      alertEl.className = 'alert alert-error show';
+      alertEl.textContent = 'Please fill in all fields.';
+      return;
+    }
+
+    const initials = name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+    const childId  = 'child-' + Date.now();
+
+    let groupsText = '';
+    if (selectedGroupItems.length > 0) {
+      groupsText = ` · ${selectedGroupItems.length} assigned group${selectedGroupItems.length !== 1 ? 's' : ''}`;
+    } else {
+      groupsText = ' · No groups yet';
+    }
+
+    const card = document.createElement('div');
+    card.className = 'child-card';
+    card.dataset.childId = childId;
+    card.innerHTML = `
+      <div class="child-card-top">
+        <div class="child-info-row">
+          <div class="child-avatar">${initials}</div>
+          <div>
+            <div class="child-name">${name}</div>
+            <div class="child-meta">Age ${age} · Blood type ${blood}${groupsText}</div>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-info btn-sm" onclick="openEditChild(this)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteChild(this)">Delete</button>
+        </div>
+      </div>
+      <div class="child-groups"></div>
+    `;
+
+    // Add group pills if any selected
+    if (selectedGroupItems.length > 0) {
+      const groupsContainer = card.querySelector('.child-groups');
+      selectedGroupItems.forEach(groupItem => {
+        const groupText = groupItem.dataset.groupText;
+        const pill = document.createElement('span');
+        pill.className = 'group-pill';
+        pill.textContent = groupText;
+        groupsContainer.appendChild(pill);
+      });
+    } else {
+      card.querySelector('.child-groups').innerHTML = '<span style="font-size:12px;color:var(--text3)">No groups assigned</span>';
+    }
+
+    document.getElementById('child-list').appendChild(card);
+    closeAddChild();
+  }
+
+  // ─── DELETE CHILD ─────────────────────────────────────────
+  function deleteChild(btn) {
+    if (!confirm('Are you sure you want to delete this child?')) return;
+    const card = btn.closest('.child-card');
+    card.style.transition = 'opacity 0.2s';
+    card.style.opacity = '0';
+    setTimeout(() => card.remove(), 200);
+  }
+
+  // ─── EDIT CHILD MODAL ─────────────────────────────────────
+  let currentChildCard = null;
+
+  function openEditChild(btn) {
+    const card = btn.closest('.child-card');
+    currentChildCard = card;
+
+    const name = card.querySelector('.child-name').textContent;
+    const meta = card.querySelector('.child-meta').textContent;
+
+    const ageMatch   = meta.match(/Age (\d+)/);
+    const bloodMatch = meta.match(/Blood type ([^\s·]+)/);
+
+    document.getElementById('ec-name').value  = name;
+    document.getElementById('ec-age').value   = ageMatch  ? ageMatch[1]  : '';
+    document.getElementById('ec-blood').value = bloodMatch ? bloodMatch[1] : '';
+
+    // Populate groups in edit modal
+    populateGroupsInEditChildModal(card);
+
+    document.getElementById('edit-child-modal').classList.add('open');
+  }
+
+  function populateGroupsInEditChildModal(childCard) {
+    const groupsList = document.getElementById('ec-groups-list');
+    groupsList.innerHTML = '';
+    
+    // Get current groups for this child
+    const currentGroupPills = childCard.querySelectorAll('.group-pill');
+    const currentGroupTexts = new Set();
+    currentGroupPills.forEach(pill => {
+      currentGroupTexts.add(pill.textContent.trim());
+    });
+
+    const allGroups = document.querySelectorAll('.group-card2');
+    
+    allGroups.forEach((groupCard, index) => {
+      const title = groupCard.querySelector('.group-card2-title').textContent;
+      const childBadge = groupCard.querySelector('.group-child-badge');
+      const childName = childBadge ? childBadge.textContent : 'Unknown';
+      const groupText = `${title} — ${childName}`;
+      
+      const isChecked = currentGroupTexts.has(groupText);
+      
+      const item = document.createElement('div');
+      item.className = 'donor-check-item' + (isChecked ? ' checked' : '');
+      item.onclick = function() { 
+        item.classList.toggle('checked'); 
+        item.querySelector('.check-box').textContent = item.classList.contains('checked') ? '✓' : ''; 
+      };
+      item.dataset.groupIndex = index;
+      item.dataset.groupText = groupText;
+      item.innerHTML = `
+        <div class="check-box">${isChecked ? '✓' : ''}</div>
+        <span class="donor-check-name">${groupText}</span>
+      `;
+      groupsList.appendChild(item);
+    });
+  }
+
+  function closeEditChild() {
+    document.getElementById('edit-child-modal').classList.remove('open');
+  }
+
+  function saveChild() {
+    if (!currentChildCard) return;
+
+    const name  = document.getElementById('ec-name').value.trim();
+    const age   = document.getElementById('ec-age').value.trim();
+    const blood = document.getElementById('ec-blood').value.trim();
+    const selectedGroupItems = Array.from(document.querySelectorAll('#ec-groups-list .donor-check-item.checked'));
+
+    if (!name || !age || !blood) { alert('Please fill in all fields.'); return; }
+
+    // Update avatar initials
+    const initials = name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+    const avatarEl = currentChildCard.querySelector('.child-avatar');
+    if (avatarEl) avatarEl.textContent = initials;
+
+    currentChildCard.querySelector('.child-name').textContent = name;
+
+    // Update meta
+    let groupsText = '';
+    if (selectedGroupItems.length > 0) {
+      groupsText = ` · ${selectedGroupItems.length} assigned group${selectedGroupItems.length !== 1 ? 's' : ''}`;
+    } else {
+      groupsText = ' · No groups yet';
+    }
+    currentChildCard.querySelector('.child-meta').textContent =
+      `Age ${age} · Blood type ${blood}${groupsText}`;
+
+    // Update group pills
+    const groupsContainer = currentChildCard.querySelector('.child-groups');
+    groupsContainer.innerHTML = '';
+    if (selectedGroupItems.length > 0) {
+      selectedGroupItems.forEach(item => {
+        const groupText = item.dataset.groupText;
+        const pill = document.createElement('span');
+        pill.className = 'group-pill';
+        pill.textContent = groupText;
+        groupsContainer.appendChild(pill);
+      });
+    } else {
+      groupsContainer.innerHTML = '<span style="font-size:12px;color:var(--text3)">No groups assigned</span>';
+    }
+
+    closeEditChild();
+  }
+
+  // ─── ACCEPT / REJECT DONOR (Dashboard) ───────────────────
+  function acceptDonor(btn, name) {
+    const row = btn.closest('tr');
+    const statusCell = row.querySelector('td:nth-child(4)');
+    if (statusCell) statusCell.innerHTML = '<span class="badge badge-accepted">Accepted</span>';
+    btn.closest('.btn-group').innerHTML = '<span style="font-size:12px;color:var(--green)">✓ Accepted</span>';
+    updatePendingCount(-1);
+  }
+
+  function rejectDonor(btn, name) {
+    const row = btn.closest('tr');
+    row.style.transition = 'opacity 0.3s';
+    row.style.opacity = '0.4';
+    btn.closest('.btn-group').innerHTML = '<span style="font-size:12px;color:var(--red)">✕ Rejected</span>';
+    updatePendingCount(-1);
+  }
+
+  // ─── ACCEPT / REJECT DONOR (Donors page list) ─────────────
+  function acceptDonorFromList(btn, name) {
+    const row = btn.closest('tr');
+    row.style.transition = 'opacity 0.3s';
+    row.style.opacity = '0';
+    setTimeout(() => row.remove(), 300);
+  }
+
+  function rejectDonorFromList(btn, name) {
+    const row = btn.closest('tr');
+    const blood = row.cells[1].textContent;
+    row.style.transition = 'opacity 0.3s';
+    row.style.opacity = '0';
+    setTimeout(() => {
+      row.remove();
+      // Add to rejected table
+      const rejTbody = document.getElementById('donors-rejected-tbody');
+      const today = new Date();
+      const dateStr = today.toLocaleDateString('en-GB', { day:'2-digit', month:'short' });
+      rejTbody.insertAdjacentHTML('beforeend', `
+        <tr>
+          <td><strong>${name}</strong></td>
+          <td style="font-family:'DM Mono',monospace">${blood}</td>
+          <td>${dateStr}</td>
+          <td>Checkup failed</td>
+        </tr>
+      `);
+      updateRejectedCount(1);
+    }, 300);
+  }
+
+  function updatePendingCount(delta) {
+    const el = document.getElementById('m-pending');
+    if (el) el.textContent = Math.max(0, parseInt(el.textContent) + delta);
+    const badge = document.getElementById('pending-badge');
+    if (badge) badge.textContent = Math.max(0, parseInt(badge.textContent) + delta);
+    const dashBadge = document.getElementById('dash-pending-badge');
+    if (dashBadge) {
+      const n = Math.max(0, parseInt(dashBadge.textContent) + delta);
+      dashBadge.textContent = n + ' pending';
+    }
+  }
+
+  function updateRejectedCount(delta) {
+    const badge = document.getElementById('donors-rejected-badge');
+    if (badge) {
+      const n = Math.max(0, parseInt(badge.textContent) + delta);
+      badge.textContent = n + ' rejected';
+    }
+  }
+
+  // ─── REMOVE MEMBER ────────────────────────────────────────
+  function removeMember(btn) {
+    const row  = btn.closest('.member-row');
+    const list = row.closest('.member-list');
+    const memberCount = list.querySelectorAll('.member-row').length;
+    if (memberCount <= 3) {
+      alert('Cannot remove: group must have at least 3 donors.');
+      return;
+    }
+    row.style.transition = 'opacity 0.2s';
+    row.style.opacity = '0';
+    setTimeout(() => {
+      row.remove();
+      updateGroupFooterCount(list);
+    }, 200);
+  }
+
+  function updateGroupFooterCount(memberList) {
+    const card   = memberList.closest('.group-card2');
+    const footer = card.querySelector('.group-member-count');
+    if (footer) {
+      const n = memberList.querySelectorAll('.member-row').length;
+      footer.textContent = n + ' donor' + (n !== 1 ? 's' : '');
+    }
+  }
+
+  // ─── ADD DONOR TO GROUP MODAL ─────────────────────────────
+  function openAddDonorModal(btn) {
+    activeGroupCard = btn ? btn.closest('.group-card2') : null;
+
+    // Find existing donor names in this group
+    const existingNames = new Set();
+    if (activeGroupCard) {
+      activeGroupCard.querySelectorAll('.member-name').forEach(el => existingNames.add(el.textContent));
+    }
+
+    // Populate list
+    const list = document.getElementById('add-donor-list');
+    list.innerHTML = '';
+    allDonors.forEach(d => {
+      const isIn = existingNames.has(d.name);
+      const item = document.createElement('div');
+      item.className = 'donor-check-item' + (isIn ? ' checked' : '');
+      item.dataset.name     = d.name;
+      item.dataset.blood    = d.blood;
+      item.dataset.initials = d.initials;
+      if (!isIn) item.onclick = () => toggleSingleModal(item);
+      item.innerHTML = `
+        <div class="check-box">${isIn ? '✓' : ''}</div>
+        <span class="donor-check-name">${d.name}</span>
+        <span class="donor-check-blood">${d.blood}</span>
+        ${isIn ? '<span style="font-size:11px;color:var(--text3);margin-left:auto">Already in group</span>' : ''}
+      `;
+      list.appendChild(item);
+    });
+
+    document.getElementById('add-donor-alert').className = 'alert';
+    document.getElementById('add-donor-modal').classList.add('open');
+  }
+
+  function toggleSingleModal(el) {
+    const alreadyItems = document.querySelectorAll('#add-donor-list .donor-check-item');
+    alreadyItems.forEach(e => {
+      const isAlready = e.querySelector('span[style]');
+      if (e !== el && !isAlready) {
+        e.classList.remove('checked');
+        e.querySelector('.check-box').textContent = '';
+      }
+    });
+    el.classList.toggle('checked');
+    el.querySelector('.check-box').textContent = el.classList.contains('checked') ? '✓' : '';
+  }
+
+  function confirmAddDonor() {
+    const alertEl = document.getElementById('add-donor-alert');
+    let selectedItem = null;
+    document.querySelectorAll('#add-donor-list .donor-check-item.checked').forEach(el => {
+      if (!el.querySelector('span[style*="color:var(--text3)"]')) {
+        selectedItem = el;
+      }
+    });
+
+    if (!selectedItem) {
+      alertEl.className = 'alert alert-error show';
+      alertEl.textContent = 'Please select a donor to add.';
+      return;
+    }
+
+    if (!activeGroupCard) return;
+
+    const name     = selectedItem.dataset.name;
+    const blood    = selectedItem.dataset.blood;
+    const initials = selectedItem.dataset.initials;
+
+    const memberList = activeGroupCard.querySelector('.member-list');
+    const newRow = document.createElement('div');
+    newRow.className = 'member-row';
+    newRow.innerHTML = `
+      <div class="member-info">
+        <div class="member-avatar">${initials}</div>
+        <div><div class="member-name">${name}</div><div class="member-blood">${blood}</div></div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+    `;
+    memberList.appendChild(newRow);
+    updateGroupFooterCount(memberList);
+    closeAddDonorModal();
+  }
+
+  function closeAddDonorModal() {
+    document.getElementById('add-donor-modal').classList.remove('open');
+    activeGroupCard = null;
+  }
+
+  // ─── CREATE GROUP ─────────────────────────────────────────
+  function createGroup() {
+    const childVal  = document.getElementById('cg-child').value;
+    const alertEl   = document.getElementById('cg-alert');
+    const checkedItems = document.querySelectorAll('#cg-donor-list .checked');
+    const count = checkedItems.length;
+
+    alertEl.className = 'alert';
+    alertEl.textContent = '';
+
+    if (!childVal) {
+      alertEl.className = 'alert alert-error show';
+      alertEl.textContent = 'Please select a child first.';
+      return;
+    }
+    if (count < 3) {
+      alertEl.className = 'alert alert-error show';
+      alertEl.textContent = 'Select at least 3 donors.';
+      return;
+    }
+    if (count > 6) {
+      alertEl.className = 'alert alert-error show';
+      alertEl.textContent = 'Maximum 6 donors allowed.';
+      return;
+    }
+
+    // Get child name from the select
+    const childSelect = document.getElementById('cg-child');
+    const childName   = childSelect.options[childSelect.selectedIndex].text.replace(/\s*\(.*\)/, '');
+
+    // Count existing groups for this child to name the new group
+    const existingGroups = document.querySelectorAll(`.group-child-badge[data-child="${childVal}"]`);
+    const groupNumber    = existingGroups.length + 1;
+
+    // Build member rows HTML
+    let membersHTML = '';
+    checkedItems.forEach(item => {
+      const name     = item.dataset.name;
+      const blood    = item.dataset.blood;
+      const initials = item.dataset.initials;
+      membersHTML += `
+        <div class="member-row">
+          <div class="member-info">
+            <div class="member-avatar">${initials}</div>
+            <div><div class="member-name">${name}</div><div class="member-blood">${blood}</div></div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="removeMember(this)">Remove</button>
+        </div>
+      `;
+    });
+
+    // Build and append new group card
+    const newCard = document.createElement('div');
+    newCard.className = 'group-card2';
+    newCard.innerHTML = `
+      <div class="group-card2-header">
+        <div class="group-card2-title">Group ${groupNumber}</div>
+        <span class="group-child-badge" data-child="${childVal}">${childName}</span>
+      </div>
+      <div class="member-list">${membersHTML}</div>
+      <div class="group-card2-footer">
+        <span class="group-member-count">${count} donors</span>
+        <button class="btn btn-success btn-sm" onclick="openAddDonorModal(this)">+ Add Donor</button>
+      </div>
+    `;
+    document.getElementById('group-card-list').appendChild(newCard);
+
+    // Update groups metric count
+    const mGroups = document.getElementById('m-groups');
+    if (mGroups) mGroups.textContent = parseInt(mGroups.textContent) + 1;
+
+    alertEl.className = 'alert alert-success show';
+    alertEl.textContent = `Group ${groupNumber} created for ${childName} with ${count} donors!`;
+
+    // Reset form after a short delay
+    setTimeout(() => {
+      document.getElementById('cg-child').value = '';
+      document.querySelectorAll('#cg-donor-list .checked').forEach(el => {
+        el.classList.remove('checked');
+        el.querySelector('.check-box').textContent = '';
+      });
+      document.getElementById('cg-count').textContent = '0';
+      alertEl.className = 'alert';
+    }, 2000);
+  }
+
+  // ─── TOGGLE CREATE GROUP DONORS ───────────────────────────
+  function toggleCGDonor(el) {
+    const checked = document.querySelectorAll('#cg-donor-list .checked').length;
+    if (!el.classList.contains('checked') && checked >= 6) return;
+    el.classList.toggle('checked');
+    el.querySelector('.check-box').textContent = el.classList.contains('checked') ? '✓' : '';
+    document.getElementById('cg-count').textContent =
+      document.querySelectorAll('#cg-donor-list .checked').length;
+  }
+
+  // ─── CLOSE MODALS ON BACKDROP CLICK ──────────────────────
+  document.getElementById('add-donor-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeAddDonorModal();
+  });
+  document.getElementById('add-child-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeAddChild();
+  });
+  document.getElementById('edit-child-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeEditChild();
+  });
+</script>
+</body>
+</html>
